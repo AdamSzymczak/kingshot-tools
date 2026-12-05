@@ -1,0 +1,153 @@
+{
+  "tree": "Truegold Cavalry",
+  "nodes": {
+    "TG_BATTALION": {
+      "name": "Truegold Battalion",
+      "maxLevel": 5,
+      "levels": [
+        { "level": 1, "gold": 5000, "dust": 16, "reqs": [] },
+        { "level": 2, "gold": 8000, "dust": 25, "reqs": ["TG_BATTALION:1"] },
+        { "level": 3, "gold": 13000, "dust": 41, "reqs": ["TG_BATTALION:2"] },
+        { "level": 4, "gold": 21000, "dust": 68, "reqs": ["TG_BATTALION:3"] },
+        { "level": 5, "gold": 33000, "dust": 108, "reqs": ["TG_BATTALION:4"] }
+      ]
+    },
+    "TG_CHARGE": {
+      "name": "Truegold Charge",
+      "maxLevel": 8,
+      "levels": [
+        { "level": 1, "gold": 10000, "dust": 40, "reqs": ["TG_BATTALION:3"] },
+        { "level": 2, "gold": 14000, "dust": 56, "reqs": ["TG_CHARGE:1"] },
+        { "level": 3, "gold": 18000, "dust": 74, "reqs": ["TG_CHARGE:2"] },
+        { "level": 4, "gold": 25000, "dust": 102, "reqs": ["TG_CHARGE:3", "TG_BATTALION:4"] },
+        { "level": 5, "gold": 34000, "dust": 136, "reqs": ["TG_CHARGE:4", "TG_BATTALION:5"] },
+        { "level": 6, "gold": 46000, "dust": 184, "reqs": ["TG_CHARGE:5"] },
+        { "level": 7, "gold": 62000, "dust": 248, "reqs": ["TG_CHARGE:6"] },
+        { "level": 8, "gold": 83000, "dust": 334, "reqs": ["TG_CHARGE:7"] }
+      ]
+    },
+    "TG_FARRIERY": {
+      "name": "Truegold Farriery",
+      "maxLevel": 8,
+      "levels": [
+        { "level": 1, "gold": 10000, "dust": 40, "reqs": ["TG_BATTALION:3"] },
+        { "level": 2, "gold": 14000, "dust": 56, "reqs": ["TG_FARRIERY:1"] },
+        { "level": 3, "gold": 18000, "dust": 74, "reqs": ["TG_FARRIERY:2"] },
+        { "level": 4, "gold": 25000, "dust": 102, "reqs": ["TG_FARRIERY:3", "TG_BATTALION:4"] },
+        { "level": 5, "gold": 34000, "dust": 136, "reqs": ["TG_FARRIERY:4", "TG_BATTALION:5"] },
+        { "level": 6, "gold": 46000, "dust": 184, "reqs": ["TG_FARRIERY:5"] },
+        { "level": 7, "gold": 62000, "dust": 248, "reqs": ["TG_FARRIERY:6"] },
+        { "level": 8, "gold": 83000, "dust": 334, "reqs": ["TG_FARRIERY:7"] }
+      ]
+    },
+    "TG_LANCES": {
+      "name": "Truegold Lances",
+      "maxLevel": 12,
+      "levels": [
+        { "level": 1, "gold": 15000, "dust": 54, "reqs": ["TG_CHARGE:6"] },
+        { "level": 2, "gold": 18000, "dust": 66, "reqs": ["TG_LANCES:1"] },
+        { "level": 3, "gold": 22000, "dust": 81, "reqs": ["TG_LANCES:2"] },
+        { "level": 4, "gold": 27000, "dust": 97, "reqs": ["TG_LANCES:3"] },
+        { "level": 5, "gold": 33000, "dust": 118, "reqs": ["TG_LANCES:4"] },
+        { "level": 6, "gold": 40000, "dust": 145, "reqs": ["TG_LANCES:5"] },
+        { "level": 7, "gold": 49000, "dust": 178, "reqs": ["TG_LANCES:6"] },
+        { "level": 8, "gold": 60000, "dust": 216, "reqs": ["TG_LANCES:7", "TG_CHARGE:8"] },
+        { "level": 9, "gold": 75000, "dust": 270, "reqs": ["TG_LANCES:8"] },
+        { "level": 10, "gold": 90000, "dust": 324, "reqs": ["TG_LANCES:9"] },
+        { "level": 11, "gold": 100000, "dust": 388, "reqs": ["TG_LANCES:10"] },
+        { "level": 12, "gold": 130000, "dust": 480, "reqs": ["TG_LANCES:11"] }
+      ]
+    },
+    "TG_PLATECRAFT": {
+      "name": "Truegold Platecraft",
+      "maxLevel": 12,
+      "levels": [
+        { "level": 1, "gold": 15000, "dust": 54, "reqs": ["TG_FARRIERY:6"] },
+        { "level": 2, "gold": 18000, "dust": 66, "reqs": ["TG_PLATECRAFT:1"] },
+        { "level": 3, "gold": 22000, "dust": 81, "reqs": ["TG_PLATECRAFT:2"] },
+        { "level": 4, "gold": 27000, "dust": 97, "reqs": ["TG_PLATECRAFT:3"] },
+        { "level": 5, "gold": 33000, "dust": 118, "reqs": ["TG_PLATECRAFT:4"] },
+        { "level": 6, "gold": 40000, "dust": 145, "reqs": ["TG_PLATECRAFT:5"] },
+        { "level": 7, "gold": 49000, "dust": 178, "reqs": ["TG_PLATECRAFT:6"] },
+        { "level": 8, "gold": 60000, "dust": 216, "reqs": ["TG_PLATECRAFT:7", "TG_FARRIERY:8"] },
+        { "level": 9, "gold": 75000, "dust": 270, "reqs": ["TG_PLATECRAFT:8"] },
+        { "level": 10, "gold": 90000, "dust": 324, "reqs": ["TG_PLATECRAFT:9"] },
+        { "level": 11, "gold": 100000, "dust": 388, "reqs": ["TG_PLATECRAFT:10"] },
+        { "level": 12, "gold": 130000, "dust": 480, "reqs": ["TG_PLATECRAFT:11"] }
+      ]
+    },
+    "TG_LEGIONARIES": {
+      "name": "Truegold Legionaries",
+      "maxLevel": 12,
+      "levels": [
+        { "level": 1, "gold": 23000, "dust": 83, "reqs": ["TG_CHARGE:6", "TG_FARRIERY:6"] },
+        { "level": 2, "gold": 28000, "dust": 102, "reqs": ["TG_LEGIONARIES:1"] },
+        { "level": 3, "gold": 34000, "dust": 125, "reqs": ["TG_LEGIONARIES:2"] },
+        { "level": 4, "gold": 41000, "dust": 150, "reqs": ["TG_LEGIONARIES:3"] },
+        { "level": 5, "gold": 51000, "dust": 184, "reqs": ["TG_LEGIONARIES:4"] },
+        { "level": 6, "gold": 62000, "dust": 225, "reqs": ["TG_LEGIONARIES:5"] },
+        { "level": 7, "gold": 76000, "dust": 276, "reqs": ["TG_LEGIONARIES:6", "TG_CHARGE:7", "TG_FARRIERY:7"] },
+        { "level": 8, "gold": 93000, "dust": 334, "reqs": ["TG_LEGIONARIES:7", "TG_CHARGE:8", "TG_FARRIERY:8"] },
+        { "level": 9, "gold": 110000, "dust": 418, "reqs": ["TG_LEGIONARIES:8"] },
+        { "level": 10, "gold": 130000, "dust": 502, "reqs": ["TG_LEGIONARIES:9"] },
+        { "level": 11, "gold": 160000, "dust": 602, "reqs": ["TG_LEGIONARIES:10"] },
+        { "level": 12, "gold": 200000, "dust": 744, "reqs": ["TG_LEGIONARIES:11"] }
+      ]
+    },
+    "TG_CAVALRY": {
+      "name": "Truegold Cavalry",
+      "maxLevel": 1,
+      "levels": [
+        { "level": 1, "gold": 1000000, "dust": 2200, "reqs": ["TG_LANCES:12", "TG_PLATECRAFT:12", "TG_LEGIONARIES:12"] }
+      ]
+    },
+    "TG_CAVALRY_HEALING": {
+      "name": "Truegold Cavalry Healing",
+      "maxLevel": 10,
+      "levels": [
+        { "level": 1, "gold": 30000, "dust": 102, "reqs": ["TG_CAVALRY:1"] },
+        { "level": 2, "gold": 40000, "dust": 137, "reqs": ["TG_CAVALRY_HEALING:1"] },
+        { "level": 3, "gold": 55000, "dust": 188, "reqs": ["TG_CAVALRY_HEALING:2"] },
+        { "level": 4, "gold": 75000, "dust": 255, "reqs": ["TG_CAVALRY_HEALING:3"] },
+        { "level": 5, "gold": 100000, "dust": 341, "reqs": ["TG_CAVALRY_HEALING:4"] },
+        { "level": 6, "gold": 130000, "dust": 459, "reqs": ["TG_CAVALRY_HEALING:5"] },
+        { "level": 7, "gold": 180000, "dust": 612, "reqs": ["TG_CAVALRY_HEALING:6"] },
+        { "level": 8, "gold": 240000, "dust": 836, "reqs": ["TG_CAVALRY_HEALING:7"] },
+        { "level": 9, "gold": 330000, "dust": 1100, "reqs": ["TG_CAVALRY_HEALING:8"] },
+        { "level": 10, "gold": 450000, "dust": 1500, "reqs": ["TG_CAVALRY_HEALING:9"] }
+      ]
+    },
+    "TG_CAVALRY_AID": {
+      "name": "Truegold Cavalry Aid",
+      "maxLevel": 10,
+      "levels": [
+        { "level": 1, "gold": 15000, "dust": 51, "reqs": ["TG_CAVALRY:1"] },
+        { "level": 2, "gold": 20000, "dust": 68, "reqs": ["TG_CAVALRY_AID:1"] },
+        { "level": 3, "gold": 27000, "dust": 94, "reqs": ["TG_CAVALRY_AID:2"] },
+        { "level": 4, "gold": 37000, "dust": 127, "reqs": ["TG_CAVALRY_AID:3"] },
+        { "level": 5, "gold": 50000, "dust": 170, "reqs": ["TG_CAVALRY_AID:4"] },
+        { "level": 6, "gold": 67000, "dust": 229, "reqs": ["TG_CAVALRY_AID:5"] },
+        { "level": 7, "gold": 90000, "dust": 306, "reqs": ["TG_CAVALRY_AID:6"] },
+        { "level": 8, "gold": 120000, "dust": 418, "reqs": ["TG_CAVALRY_AID:7"] },
+        { "level": 9, "gold": 160000, "dust": 561, "reqs": ["TG_CAVALRY_AID:8"] },
+        { "level": 10, "gold": 220000, "dust": 765, "reqs": ["TG_CAVALRY_AID:9"] }
+      ]
+    },
+    "TG_CAVALRY_TRAINING": {
+      "name": "Truegold Cavalry Training",
+      "maxLevel": 10,
+      "levels": [
+        { "level": 1, "gold": 30000, "dust": 102, "reqs": ["TG_CAVALRY:1"] },
+        { "level": 2, "gold": 40000, "dust": 137, "reqs": ["TG_CAVALRY_TRAINING:1"] },
+        { "level": 3, "gold": 55000, "dust": 188, "reqs": ["TG_CAVALRY_TRAINING:2"] },
+        { "level": 4, "gold": 75000, "dust": 255, "reqs": ["TG_CAVALRY_TRAINING:3"] },
+        { "level": 5, "gold": 100000, "dust": 341, "reqs": ["TG_CAVALRY_TRAINING:4"] },
+        { "level": 6, "gold": 130000, "dust": 459, "reqs": ["TG_CAVALRY_TRAINING:5"] },
+        { "level": 7, "gold": 180000, "dust": 612, "reqs": ["TG_CAVALRY_TRAINING:6"] },
+        { "level": 8, "gold": 240000, "dust": 836, "reqs": ["TG_CAVALRY_TRAINING:7"] },
+        { "level": 9, "gold": 330000, "dust": 1100, "reqs": ["TG_CAVALRY_TRAINING:8"] },
+        { "level": 10, "gold": 450000, "dust": 1500, "reqs": ["TG_CAVALRY_TRAINING:9"] }
+      ]
+    }
+  }
+}
