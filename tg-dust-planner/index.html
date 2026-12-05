@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Truegold Research Planner</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; background:#111; color:#eee;
+         padding:20px; margin:0; }
+
+  h1 { font-size:1.3rem; margin:0 0 12px; }
+  h2 { font-size:1rem; margin:0 0 10px; color:#ccc; }
+
+  /* ---- Tabs ---- */
+  .tabs { display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap; }
+  .tab {
+    padding:8px 18px; border-radius:8px 8px 0 0; cursor:pointer;
+    background:#222; border:1px solid #333; border-bottom:none; color:#aaa;
+    font-size:.95rem; user-select:none;
+  }
+  .tab.active { background:#2b2b2b; color:#fff; border-color:#555; font-weight:600; }
+  .tab.plan { border-color:#7a5c00; }
+  .tab.plan.active { background:#2b2200; color:#ffd166; }
+
+  /* ---- Totals bar ---- */
+  .totals { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
+  .total-card {
+    background:#1b1b1b; border:1px solid #333; border-radius:8px;
+    padding:10px 14px; min-width:200px;
+  }
+  .total-card .title { font-size:.8rem; color:#aaa; margin-bottom:4px; }
+  .total-card .val { font-size:1.05rem; font-weight:600; }
+  .total-card .val span { color:#ffd166; }
+  .total-card .short { font-size:.8rem; margin-top:4px; color:#aaa; }
+  .total-card .short .miss { color:#ff6b6b; }
+  .total-card .short .have { color:#6bff95; }
+  .total-card.grand { border-color:#666; background:#222; }
+  .badge { display:inline-block; font-size:.7rem; padding:1px 7px;
+           border-radius:8px; margin-right:6px; vertical-align:middle; }
+  .badge.inf { background:#3b5bdb; }
+  .badge.arc { background:#2f9e44; }
+  .badge.cav { background:#c2255c; }
+
+  /* ---- Toolbar ---- */
+  .toolbar { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end;
+             background:#1b1b1b; border:1px solid #333; border-radius:8px;
+             padding:12px 16px; margin-bottom:16px; }
+  .toolbar label { display:flex; flex-direction:column; gap:4px;
+                   font-size:.8rem; color:#aaa; }
+  .toolbar input { padding:7px; font-size:.95rem; background:#222; color:#eee;
+                   border:1px solid #555; border-radius:6px; width:150px; }
+
+  /* ---- Income panels ---- */
+  .income-wrap { display:flex; flex-wrap:wrap; gap:16px; margin-bottom:16px;
+                 max-width:1200px; }
+  .income {
+    background:#1b1b1b; border:1px solid #333; border-radius:8px;
+    padding:14px 16px; flex:1 1 440px; min-width:420px;
+  }
+  .income h2 { display:flex; align-items:center; gap:10px; }
+  .income h2 .tag { font-size:.7rem; padding:1px 7px; border-radius:8px; }
+  .income.gold h2 .tag { background:#7a5c00; }
+  .income.dust h2 .tag { background:#5a3a8a; }
+
+  .income-grid {
+    display:grid; grid-template-columns: 1fr auto auto; gap:8px 14px;
+    align-items:center; font-size:.9rem;
+  }
+  .income-grid .src { color:#ddd; }
+  .income-grid .src small { color:#888; font-size:.75rem; }
+  .income-grid .ctrl { display:flex; align-items:center; gap:6px; }
+  .income-grid .ctrl input[type=number] {
+    width:80px; padding:5px 7px; font-size:.9rem; background:#222; color:#eee;
+    border:1px solid #555; border-radius:5px;
+  }
+  .income-grid .ctrl input[type=checkbox] {
+    width:16px; height:16px; accent-color:#3b5bdb; cursor:pointer;
+  }
+  .income-grid .ctrl button {
+    padding:5px 9px; font-size:.85rem; background:#333; color:#eee;
+    border:1px solid #555; border-radius:5px; cursor:pointer;
+    min-width:32px; font-weight:600;
+  }
+  .income-grid .ctrl button:hover { background:#3a3a3a; }
+  .income-grid .weekly { text-align:right; color:#ffd166; font-weight:600;
+                         min-width:90px; white-space:nowrap; }
+  .income-grid .weekly small { color:#888; font-weight:400; }
+  .income.dust .income-grid .weekly { color:#c9a6ff; }
+
+  .income-total {
+    grid-column: 1 / -1; display:flex; justify-content:space-between;
+    align-items:center; padding-top:8px; margin-top:4px;
+    border-top:1px solid #444; font-size:1rem;
+  }
+  .income-total .lbl { color:#ccc; }
+  .income.gold .income-total .amt { color:#ffd166; font-weight:700; font-size:1.1rem; }
+  .income.dust .income-total .amt { color:#c9a6ff; font-weight:700; font-size:1.1rem; }
+  .income-note { font-size:.75rem; color:#777; margin-top:8px; }
+
+  /* ---- Tree ---- */
+  .tree { display:flex; flex-direction:column; gap:2px; max-width:960px; }
+  .node {
+    background:#1b1b1b; border:1px solid #2a2a2a; border-radius:8px;
+    padding:8px 12px; margin-left:calc(var(--depth) * 24px); position:relative;
+  }
+  .node::before {
+    content:''; position:absolute; left:-12px; top:50%; width:12px; height:1px;
+    background:#333;
+  }
+  .node.root::before { display:none; }
+  .node-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .node-name { font-weight:600; min-width:160px; }
+  .node-meta { color:#888; font-size:.75rem; }
+  .node-inputs { display:flex; gap:8px; margin-left:auto; align-items:center; }
+  .node-inputs label { display:flex; flex-direction:column; font-size:.65rem;
+                       color:#888; gap:2px; }
+  .node-inputs select {
+    padding:3px 6px; font-size:.85rem; background:#222; color:#eee;
+    border:1px solid #555; border-radius:5px; min-width:60px;
+  }
+  .node-inputs .sep { color:#555; }
+  .req-hint { font-size:.75rem; color:#777; margin-top:3px; }
+  .req-hint b { color:#9ab; }
+  .maxed { opacity:.55; }
+  .error { color:#ff6b6b; padding:20px; }
+
+  /* ---- Exchange Plan tab ---- */
+  .plan-panel {
+    max-width:960px; background:#1b1b1b; border:1px solid #333;
+    border-radius:8px; padding:16px 20px;
+  }
+  .plan-panel h2 { margin-top:0; }
+  .plan-section { margin-bottom:20px; }
+  .plan-section h3 { font-size:.95rem; color:#ccc; margin:0 0 8px; }
+  .kv { display:grid; grid-template-columns: 220px 1fr; gap:6px 14px;
+        font-size:.9rem; }
+  .kv .k { color:#999; }
+  .kv .v { color:#eee; }
+  .kv .v b { color:#ffd166; }
+  .kv .v .dust { color:#c9a6ff; font-weight:600; }
+
+  /* Headline suggestion box */
+  .suggest {
+    padding:16px 20px; border-radius:10px; margin-bottom:18px;
+    display:flex; align-items:center; gap:20px; flex-wrap:wrap;
+  }
+  .suggest.ok { background:#16301c; border:1px solid #2f9e44; }
+  .suggest.warn { background:#3d2b00; border:1px solid #c77d00; }
+  .suggest.bad { background:#3d1c1c; border:1px solid #c92a2a; }
+  .suggest .big {
+    font-size:2.4rem; font-weight:800; line-height:1;
+    min-width:80px; text-align:center;
+  }
+  .suggest.ok .big { color:#6bff95; }
+  .suggest.warn .big { color:#ffd166; }
+  .suggest.bad .big { color:#ff6b6b; }
+  .suggest .info { flex:1 1 320px; }
+  .suggest .info .line1 { font-size:1rem; color:#eee; font-weight:600; }
+  .suggest .info .line2 { font-size:.85rem; color:#aaa; margin-top:4px; }
+  .suggest .info .line2 b { color:#eee; }
+  .suggest .info .line2 .dust { color:#c9a6ff; font-weight:600; }
+
+  table.plan { width:100%; border-collapse:collapse; font-size:.85rem; margin-top:6px; }
+  table.plan th { text-align:left; color:#888; font-weight:500;
+                  border-bottom:1px solid #333; padding:5px 8px; }
+  table.plan td { padding:5px 8px; border-bottom:1px solid #222; }
+  table.plan td.num { text-align:right; font-variant-numeric: tabular-nums; }
+  table.plan td .dust { color:#c9a6ff; }
+  table.plan tr.week-ok td { color:#9affb0; }
+  table.plan tr.week-partial td { color:#ffd166; }
+  table.plan tr.week-done td { color:#6bff95; font-weight:600; }
+</style>
+</head>
+<body>
+
+<h1>Truegold Research Planner</h1>
+
+<!-- ===== Income: Gold + Dust side-by-side ===== -->
+<div class="income-wrap">
+  <div class="income gold">
+    <h2>Weekly Gold Income <span class="tag">Gold</span></h2>
+    <div class="income-grid" id="goldGrid"></div>
+    <div class="income-note">
+      Bustling Inn: 1/3 of daily intel missions, Blue 50% / Purple 35% / Gold 15%.
+    </div>
+  </div>
+  <div class="income dust">
+    <h2>Weekly Truegold Dust Income <span class="tag">Dust</span></h2>
+    <div class="income-grid" id="dustGrid"></div>
+    <div class="income-note">
+      Exchange 1: 5 Truegold → 13 Dust, max 20/wk. Exchange 2: 10 Truegold → 13 Dust, unlimited.
+    </div>
+  </div>
+</div>
+
+<!-- ===== Research totals ===== -->
+<div class="totals" id="totals"></div>
+
+<div class="tabs" id="tabs"></div>
+
+<div class="toolbar" id="toolbar">
+  <label>Gold you have
+    <input id="goldHave" type="number" value="0" min="0">
+  </label>
+  <label>TG Dust you have
+    <input id="dustHave" type="number" value="0" min="0">
+  </label>
+  <button id="resetBtn"
+    style="padding:8px 14px;background:#333;color:#eee;border:1px solid #555;
+           border-radius:6px;cursor:pointer;align-self:flex-end;">
+    Reset tab
+  </button>
+</div>
+
+<div id="treeView" class="tree"></div>
+<div id="planView" style="display:none;"></div>
+
+<script>
+/* ================================================================
+   CONSTANTS
+   ================================================================ */
+const GOLD_PER_128 = 128;
+const HOUSE_TICKS_PER_DAY = 96;
+const HOUSES_DAILY = GOLD_PER_128 * HOUSE_TICKS_PER_DAY;
+
+const RUSH_JOB_DECREE_DAILY = 5 * GOLD_PER_128;
+
+const INTEL_PER_QUEST = { gold: 840, purple: 700, blue: 560 };
+const TIER_SPLIT = { blue: 0.50, purple: 0.35, gold: 0.15 };
+
+const MYTH_GOLD_WEEKLY = 15000 + 25000;
+const PRIVILEGE_GOLD_WEEKLY = 30000 + 50000;
+
+const MYTH_DUST_WEEKLY = 182;
+const PRIVILEGE_DUST_WEEKLY = 417;
+
+const EX1_MAX_PER_WEEK = 20;
+const EX1_DUST_PER = 13;
+const EX2_DUST_PER = 13;
+const TRIAL_MAX_DUST = 300;
+
+// Gold → Dust exchange (plan tab only)
+const GOLD_FOR_DUST_RATE = 5000;   // 5K gold → 1 dust
+const GOLD_FOR_DUST_MAX  = 200;    // per week
+
+/* ================================================================
+   SHARED INPUTS
+   ================================================================ */
+const incomeInputs = {
+  conquest: 3000,
+  rushJobDecree: true,
+  rebelInvasion: 2,
+  panSkillMaxed: true,
+  exchange1Count: 0,
+  exchange2Count: 0,
+  trialDust: 0,
+  researchPrivilege: false,
+};
+
+/* ================================================================
+   GOLD PANEL
+   ================================================================ */
+function computeGoldRows() {
+  const input = incomeInputs;
+  const rows = [];
+
+  rows.push({
+    key: 'houses', label: 'Houses',
+    note: '128 gold / 15 min (static)',
+    weekly: HOUSES_DAILY * 7,
+    ctrl: '<span style="color:#666">static</span>',
+  });
+  rows.push({
+    key: 'conquest', label: 'Conquest',
+    note: 'gold / hour',
+    weekly: input.conquest * 24 * 7,
+    ctrl: `
+      <button data-step="conquest:-10" title="-10">−</button>
+      <input type="number" min="0" step="10" value="${input.conquest}" data-input="conquest">
+      <button data-step="conquest:+10" title="+10">+</button>
+    `,
+  });
+  rows.push({
+    key: 'rushJobDecree', label: 'Rush Job City Decree',
+    note: '640, once a day',
+    weekly: input.rushJobDecree ? RUSH_JOB_DECREE_DAILY * 7 : 0,
+    ctrl: `<input type="checkbox" data-input="rushJobDecree" ${input.rushJobDecree?'checked':''}>`,
+  });
+  rows.push({
+    key: 'rebelInvasion', label: 'Rebel Invasion',
+    note: '300 each, per day',
+    weekly: input.rebelInvasion * 300 * 7,
+    ctrl: `<input type="number" min="0" step="1" value="${input.rebelInvasion}" data-input="rebelInvasion">`,
+  });
+  const missionsPerDay = input.panSkillMaxed ? 32 : 24;
+  const bustlingPerDay = missionsPerDay / 3;
+  const avgPerBustling =
+    TIER_SPLIT.blue   * INTEL_PER_QUEST.blue +
+    TIER_SPLIT.purple * INTEL_PER_QUEST.purple +
+    TIER_SPLIT.gold   * INTEL_PER_QUEST.gold;
+  rows.push({
+    key: 'bustling', label: 'Bustling Inn Intel',
+    note: `avg ${fmt(avgPerBustling)} / mission × ${bustlingPerDay.toFixed(1)}/day`,
+    weekly: bustlingPerDay * avgPerBustling * 7,
+    ctrl: `<label style="display:flex;align-items:center;gap:5px;font-size:.8rem;color:#aaa;cursor:pointer">
+             <input type="checkbox" data-input="panSkillMaxed" ${input.panSkillMaxed?'checked':''}>
+             Pan maxed (32/day)
+           </label>`,
+  });
+  rows.push({
+    key: 'myth', label: 'Truegold Myth',
+    note: '40K weekly' + (input.researchPrivilege ? ' + 80K privilege' : ''),
+    weekly: MYTH_GOLD_WEEKLY + (input.researchPrivilege ? PRIVILEGE_GOLD_WEEKLY : 0),
+    ctrl: `<label style="display:flex;align-items:center;gap:5px;font-size:.8rem;color:#aaa;cursor:pointer">
+             <input type="checkbox" data-input="researchPrivilege" ${input.researchPrivilege?'checked':''}>
+             Research Privilege pack
+           </label>`,
+  });
+  return rows;
+}
+
+/* ================================================================
+   DUST PANEL
+   ================================================================ */
+function computeDustRows() {
+  const input = incomeInputs;
+  const rows = [];
+
+  rows.push({
+    key: 'mythDust', label: 'Truegold Myth',
+    note: '182 weekly' + (input.researchPrivilege ? ' + 417 privilege' : ''),
+    weekly: MYTH_DUST_WEEKLY + (input.researchPrivilege ? PRIVILEGE_DUST_WEEKLY : 0),
+    ctrl: `<label style="display:flex;align-items:center;gap:5px;font-size:.8rem;color:#aaa;cursor:pointer">
+             <input type="checkbox" data-input="researchPrivilege" ${input.researchPrivilege?'checked':''}>
+             Research Privilege pack
+           </label>`,
+  });
+  const ex1 = Math.min(EX1_MAX_PER_WEEK, Math.max(0, input.exchange1Count));
+  rows.push({
+    key: 'exchange1', label: 'Exchange 1',
+    note: `5 Truegold → 13 Dust, max ${EX1_MAX_PER_WEEK}/wk`,
+    weekly: ex1 * EX1_DUST_PER,
+    ctrl: `<input type="number" min="0" max="${EX1_MAX_PER_WEEK}" step="1"
+                   value="${input.exchange1Count}" data-input="exchange1Count">
+           <span style="color:#666;font-size:.75rem">× 5 TG = ${ex1*5} TG used</span>`,
+  });
+  rows.push({
+    key: 'exchange2', label: 'Exchange 2',
+    note: '10 Truegold → 13 Dust, unlimited',
+    weekly: input.exchange2Count * EX2_DUST_PER,
+    ctrl: `<input type="number" min="0" step="1"
+                   value="${input.exchange2Count}" data-input="exchange2Count">
+           <span style="color:#666;font-size:.75rem">× 10 TG = ${input.exchange2Count*10} TG used</span>`,
+  });
+  const trial = Math.min(TRIAL_MAX_DUST, Math.max(0, input.trialDust));
+  rows.push({
+    key: 'trial', label: 'Trial shop',
+    note: `Truegold Dust bought weekly, max ${TRIAL_MAX_DUST}`,
+    weekly: trial,
+    ctrl: `<input type="number" min="0" max="${TRIAL_MAX_DUST}" step="1"
+                   value="${input.trialDust}" data-input="trialDust">`,
+  });
+  return rows;
+}
+
+function renderPanel(gridId, rows) {
+  const grid = document.getElementById(gridId);
+  let html = '';
+  for (const r of rows) {
+    html += `
+      <div class="src">${r.label}<br><small>${r.note}</small></div>
+      <div class="ctrl">${r.ctrl}</div>
+      <div class="weekly">${fmt(r.weekly)} <small>/wk</small></div>
+    `;
+  }
+  const total = rows.reduce((s, r) => s + r.weekly, 0);
+  html += `
+    <div class="income-total">
+      <span class="lbl">Total weekly</span>
+      <span class="amt">${fmt(total)}</span>
+    </div>
+  `;
+  grid.innerHTML = html;
+
+  grid.querySelectorAll('[data-input]').forEach(el => {
+    const key = el.dataset.input;
+    const handler = () => {
+      if (el.type === 'checkbox') incomeInputs[key] = el.checked;
+      else {
+        const v = Number(el.value);
+        incomeInputs[key] = isNaN(v) ? 0 : Math.max(0, v);
+      }
+      renderIncome();
+      if (activeTab === 'plan') renderPlan(); else renderTotals();
+    };
+    el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', handler);
+  });
+
+  grid.querySelectorAll('[data-step]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [key, deltaStr] = btn.dataset.step.split(':');
+      const delta = parseInt(deltaStr, 10) || 0;
+      incomeInputs[key] = Math.max(0, (incomeInputs[key] || 0) + delta);
+      renderIncome();
+      if (activeTab === 'plan') renderPlan(); else renderTotals();
+    });
+  });
+}
+
+function renderIncome() {
+  renderPanel('goldGrid', computeGoldRows());
+  renderPanel('dustGrid', computeDustRows());
+}
+
+/* ================================================================
+   RESEARCH PLANNER
+   ================================================================ */
+const TREES = [
+  { key:'infantry', label:'Infantry', cls:'inf', file:'truegold_infantry.json' },
+  { key:'archers',  label:'Archers',  cls:'arc', file:'truegold_archers.json'  },
+  { key:'cavalry',  label:'Cavalry',  cls:'cav', file:'truegold_cavalry.json'  },
+];
+
+const DATA = {};
+const state = {};
+let activeTree = null;
+let activeTab = 'research';
+
+function fmt(n) {
+  if (n >= 1e9) return (n/1e9).toFixed(2).replace(/\.?0+$/,'') + 'B';
+  if (n >= 1e6) return (n/1e6).toFixed(2).replace(/\.?0+$/,'') + 'M';
+  if (n >= 1e3) return (n/1e3).toFixed(2).replace(/\.?0+$/,'') + 'K';
+  return String(Math.round(n));
+}
+function parseKey(key) {
+  const i = key.lastIndexOf(':');
+  return { node: key.slice(0, i), level: parseInt(key.slice(i+1), 10) };
+}
+
+function buildTreeStructure(treeJson) {
+  const nodes = treeJson.nodes;
+  const ids = Object.keys(nodes);
+  const parents = {};
+  for (const id of ids) {
+    const m = new Map();
+    for (const lvl of nodes[id].levels) {
+      for (const r of lvl.reqs) {
+        const { node: p, level: pl } = parseKey(r);
+        if (p === id) continue;
+        const cur = m.get(p) || 0;
+        if (pl > cur) m.set(p, pl);
+      }
+    }
+    parents[id] = m;
+  }
+  const depth = {};
+  const visiting = new Set();
+  function computeDepth(id) {
+    if (depth[id] != null) return depth[id];
+    if (visiting.has(id)) return 0;
+    visiting.add(id);
+    let d = 0;
+    for (const p of parents[id].keys()) d = Math.max(d, computeDepth(p) + 1);
+    visiting.delete(id);
+    depth[id] = d;
+    return d;
+  }
+  for (const id of ids) computeDepth(id);
+  const ordered = [...ids].sort((a, b) => {
+    if (depth[a] !== depth[b]) return depth[a] - depth[b];
+    const ma = nodes[a].maxLevel, mb = nodes[b].maxLevel;
+    if (ma !== mb) return ma - mb;
+    return nodes[a].name.localeCompare(nodes[b].name);
+  });
+  return { parents, depth, ordered };
+}
+
+function collectRequiredLevels(nodeId, targetLevel, nodes, out) {
+  const lvlDef = nodes[nodeId].levels.find(l => l.level === targetLevel);
+  if (!lvlDef) return;
+  for (const r of lvlDef.reqs) {
+    const { node: p, level: pl } = parseKey(r);
+    if (pl > (out.get(p) || 0)) out.set(p, pl);
+    collectRequiredLevels(p, pl, nodes, out);
+  }
+}
+
+function normalizeTargets(treeJson, targetMap) {
+  const nodes = treeJson.nodes;
+  const result = { ...targetMap };
+  let changed = true, guard = 0;
+  while (changed && guard++ < 1000) {
+    changed = false;
+    for (const id of Object.keys(result)) {
+      const lvl = result[id];
+      if (!lvl) continue;
+      const lvlDef = nodes[id].levels.find(l => l.level === lvl);
+      if (!lvlDef) continue;
+      for (const r of lvlDef.reqs) {
+        const { node: p, level: pl } = parseKey(r);
+        if (pl > (result[p] || 0)) { result[p] = pl; changed = true; }
+      }
+    }
+  }
+  return result;
+}
+
+function applyTarget(treeJson, st, nodeId, newTarget) {
+  st.target[nodeId] = newTarget;
+  if (newTarget > 0) {
+    const req = new Map();
+    collectRequiredLevels(nodeId, newTarget, treeJson.nodes, req);
+    for (const [pid, pl] of req) {
+      if ((st.target[pid] || 0) < pl) st.target[pid] = pl;
+    }
+    st.target = normalizeTargets(treeJson, st.target);
+  }
+  for (const nid of Object.keys(st.target)) {
+    if ((st.have[nid] || 0) > st.target[nid]) st.have[nid] = st.target[nid];
+  }
+}
+
+function applyHave(treeJson, st, nodeId, newHave) {
+  const maxLevel = treeJson.nodes[nodeId].maxLevel;
+  newHave = Math.max(0, Math.min(maxLevel, newHave));
+  st.have[nodeId] = newHave;
+  if (newHave > (st.target[nodeId] || 0)) {
+    applyTarget(treeJson, st, nodeId, newHave);
+  }
+}
+
+function computeCost(treeJson, haveMap, targetMap) {
+  const nodes = treeJson.nodes;
+  let gold = 0, dust = 0, steps = 0;
+  for (const id of Object.keys(targetMap)) {
+    const target = targetMap[id] || 0;
+    if (target === 0) continue;
+    const have = Math.min(haveMap[id] || 0, target);
+    const node = nodes[id];
+    for (let l = have + 1; l <= target; l++) {
+      const lvlDef = node.levels.find(x => x.level === l);
+      if (!lvlDef) continue;
+      gold += lvlDef.gold;
+      dust += lvlDef.dust;
+      steps++;
+    }
+  }
+  return { gold, dust, steps };
+}
+
+function initStateForTree(key) {
+  if (state[key]) return;
+  const nodes = DATA[key].nodes;
+  const have = {}, target = {};
+  for (const id of Object.keys(nodes)) { have[id] = 0; target[id] = 0; }
+  state[key] = { have, target };
+}
+
+function computeGrandCost() {
+  let gold = 0, dust = 0, steps = 0;
+  const perTree = [];
+  for (const t of TREES) {
+    if (!DATA[t.key]) continue;
+    initStateForTree(t.key);
+    const st = state[t.key];
+    const c = computeCost(DATA[t.key], st.have, st.target);
+    perTree.push({ tree: t, ...c });
+    gold += c.gold; dust += c.dust; steps += c.steps;
+  }
+  return { gold, dust, steps, perTree };
+}
+
+/* ---------------- Tabs ---------------- */
+function renderTabs() {
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = '';
+
+  for (const t of TREES) {
+    const el = document.createElement('div');
+    const isActive = activeTab === 'research' && t.key === activeTree;
+    el.className = 'tab' + (isActive ? ' active' : '');
+    el.innerHTML = `<span class="badge ${t.cls}">${t.label}</span>`;
+    el.onclick = () => {
+      activeTab = 'research'; activeTree = t.key;
+      renderTabs(); renderActive();
+    };
+    tabs.appendChild(el);
+  }
+
+  const planEl = document.createElement('div');
+  planEl.className = 'tab plan' + (activeTab === 'plan' ? ' active' : '');
+  planEl.textContent = '⤳ Exchange Plan';
+  planEl.onclick = () => {
+    activeTab = 'plan';
+    renderTabs(); renderActive();
+  };
+  tabs.appendChild(planEl);
+}
+
+/* ---------------- Totals ---------------- */
+function renderTotals() {
+  const goldHave = Number(document.getElementById('goldHave').value) || 0;
+  const dustHave = Number(document.getElementById('dustHave').value) || 0;
+
+  let grandGold = 0, grandDust = 0, grandSteps = 0;
+  const cards = [];
+  for (const t of TREES) {
+    if (!DATA[t.key]) continue;
+    initStateForTree(t.key);
+    const st = state[t.key];
+    const { gold, dust, steps } = computeCost(DATA[t.key], st.have, st.target);
+    grandGold += gold; grandDust += dust; grandSteps += steps;
+    cards.push(`
+      <div class="total-card">
+        <div class="title"><span class="badge ${t.cls}">${t.label}</span></div>
+        <div class="val"><span>${fmt(gold)}</span> Gold · <span>${fmt(dust)}</span> Dust</div>
+        <div class="short">${steps} level${steps===1?'':'s'} to research</div>
+      </div>
+    `);
+  }
+  const goldShort = Math.max(0, grandGold - goldHave);
+  const dustShort = Math.max(0, grandDust - dustHave);
+  let grandCard = `
+    <div class="total-card grand">
+      <div class="title"><b>All three combined</b></div>
+      <div class="val"><span>${fmt(grandGold)}</span> Gold · <span>${fmt(grandDust)}</span> Dust</div>
+      <div class="short">${grandSteps} level${grandSteps===1?'':'s'} to research`;
+  if (goldHave > 0 || dustHave > 0) {
+    grandCard += `<br>Still needed → Gold: <span class="${goldShort>0?'miss':'have'}">${fmt(goldShort)}</span>
+      &nbsp;|&nbsp; Dust: <span class="${dustShort>0?'miss':'have'}">${fmt(dustShort)}</span>`;
+  }
+  grandCard += `</div></div>`;
+  document.getElementById('totals').innerHTML = cards.join('') + grandCard;
+}
+
+/* ---------------- Research tree ---------------- */
+function renderTree() {
+  const treeJson = DATA[activeTree];
+  if (!treeJson) return;
+  initStateForTree(activeTree);
+  const st = state[activeTree];
+  const nodes = treeJson.nodes;
+  const { parents, depth, ordered } = buildTreeStructure(treeJson);
+  const treeEl = document.getElementById('treeView');
+  treeEl.innerHTML = '';
+
+  for (const id of ordered) {
+    const node = nodes[id];
+    const d = depth[id];
+    const maxLevel = node.maxLevel;
+    const haveVal = st.have[id] || 0;
+    const targetVal = st.target[id] || 0;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'node' + (d === 0 ? ' root' : '') + (haveVal >= maxLevel ? ' maxed' : '');
+    wrap.style.setProperty('--depth', d);
+
+    const parentList = [...parents[id].entries()]
+      .map(([p, l]) => `${nodes[p].name} ≥ ${l}`).join(', ');
+
+    const levelOpts = (selected) => {
+      let s = `<option value="0"${selected===0?' selected':''}>–</option>`;
+      for (let l = 1; l <= maxLevel; l++) {
+        s += `<option value="${l}"${selected===l?' selected':''}>${l}</option>`;
+      }
+      return s;
+    };
+
+    wrap.innerHTML = `
+      <div class="node-head">
+        <span class="node-name">${node.name}</span>
+        <span class="node-meta">max Lv ${maxLevel}</span>
+        <div class="node-inputs">
+          <label>Have
+            <select data-node="${id}" data-kind="have">${levelOpts(haveVal)}</select>
+          </label>
+          <span class="sep">→</span>
+          <label>Target
+            <select data-node="${id}" data-kind="target">${levelOpts(targetVal)}</select>
+          </label>
+        </div>
+      </div>
+      ${parentList ? `<div class="req-hint">Requires: <b>${parentList}</b></div>` : ''}
+    `;
+
+    wrap.querySelectorAll('select').forEach(sel => {
+      sel.addEventListener('change', () => {
+        const nodeId = sel.dataset.node;
+        const kind = sel.dataset.kind;
+        const v = parseInt(sel.value, 10) || 0;
+        if (kind === 'have') applyHave(treeJson, st, nodeId, v);
+        else {
+          const hav = st.have[nodeId] || 0;
+          applyTarget(treeJson, st, nodeId, Math.max(v, hav));
+        }
+        renderTree();
+        renderTotals();
+      });
+    });
+
+    treeEl.appendChild(wrap);
+  }
+}
+
+/* ================================================================
+   EXCHANGE PLAN
+   ================================================================ */
+function renderPlan() {
+  const view = document.getElementById('planView');
+
+  const goldWeekly = computeGoldRows().reduce((s, r) => s + r.weekly, 0);
+  const dustWeekly = computeDustRows().reduce((s, r) => s + r.weekly, 0);
+
+  const { gold: goldNeed, dust: dustNeed, perTree } = computeGrandCost();
+
+  const goldHave = Number(document.getElementById('goldHave').value) || 0;
+  const dustHave = Number(document.getElementById('dustHave').value) || 0;
+
+  /* -------- Solve this week's suggestion -------- */
+  const dustShort = Math.max(0, dustNeed - dustHave - dustWeekly);
+  const goldSpare = goldHave + goldWeekly - goldNeed;            // can be negative
+  const goldSpareCapped = Math.max(0, goldSpare);
+  const exchByDust = dustShort;                                   // need at least this many
+  const exchByGold = Math.floor(goldSpareCapped / GOLD_FOR_DUST_RATE); // afford at most this many
+  const exchCap = GOLD_FOR_DUST_MAX;
+
+  const X = Math.max(0, Math.min(exchByDust, exchByGold, exchCap));
+
+  const goldAfter = goldHave + goldWeekly - GOLD_FOR_DUST_RATE * X;
+  const dustAfter = dustHave + dustWeekly + X;
+
+  const goldOk = goldAfter >= goldNeed;
+  const dustOk = dustAfter >= dustNeed;
+  const fullyOk = goldOk && dustOk;
+
+  const dustRemaining = Math.max(0, dustNeed - dustAfter);
+  const goldRemaining = Math.max(0, goldNeed - goldAfter);
+
+  // Determine why we couldn't do more (if we didn't hit dustShort)
+  let limitation = '';
+  if (!fullyOk) {
+    if (dustShort > X) {
+      if (exchByGold < dustShort && X === exchByGold) limitation = 'not enough spare Gold to exchange more';
+      else if (exchCap < dustShort && X === exchCap) limitation = `hit the ${exchCap}/wk exchange cap`;
+    }
+    if (!goldOk) {
+      limitation = (limitation ? limitation + '; ' : '') + `gold short by ${fmt(goldRemaining)}`;
+    }
+  }
+
+  /* -------- Headline suggestion box -------- */
+  let suggestCls, suggestInfo;
+  if (X === 0 && fullyOk) {
+    suggestCls = 'ok';
+    suggestInfo = `
+      <div class="line1">No exchanges needed this week</div>
+      <div class="line2">Your income + current stock already covers both Gold and Dust for the marked research.</div>`;
+  } else if (fullyOk) {
+    suggestCls = 'ok';
+    suggestInfo = `
+      <div class="line1">Do <b>${X}</b> Gold→Dust exchange${X===1?'':'s'} this week</div>
+      <div class="line2">
+        Costs <b>${fmt(X * GOLD_FOR_DUST_RATE)}</b> Gold · gives <b>${X}</b> Dust.
+        Ends with <b>${fmt(goldAfter - goldNeed)}</b> Gold and <span class="dust">${fmt(dustAfter - dustNeed)}</span> Dust spare.
+      </div>`;
+  } else if (X > 0) {
+    suggestCls = 'warn';
+    suggestInfo = `
+      <div class="line1">Do <b>${X}</b> Gold→Dust exchange${X===1?'':'s'} this week — still short</div>
+      <div class="line2">
+        Costs <b>${fmt(X * GOLD_FOR_DUST_RATE)}</b> Gold · gives <b>${X}</b> Dust.
+        Remaining: <b>${fmt(goldRemaining)}</b> Gold, <span class="dust">${fmt(dustRemaining)}</span> Dust.
+        ${limitation ? '(' + limitation + ')' : ''}
+      </div>`;
+  } else {
+    suggestCls = 'bad';
+    suggestInfo = `
+      <div class="line1">Can't cover this week even with max exchanges</div>
+      <div class="line2">
+        Short by <b>${fmt(goldRemaining)}</b> Gold and <span class="dust">${fmt(dustRemaining)}</span> Dust.
+        ${limitation ? '(' + limitation + ')' : ''}
+      </div>`;
+  }
+
+  const suggestBox = `
+    <div class="suggest ${suggestCls}">
+      <div class="big">${X}</div>
+      <div class="info">${suggestInfo}</div>
+    </div>`;
+
+  /* -------- This week's tables -------- */
+  const goldRows = [
+    ['Weekly income', fmt(goldWeekly)],
+    ['Already have', fmt(goldHave)],
+    [`Exchanges (${X} × ${fmt(GOLD_FOR_DUST_RATE)})`, '− ' + fmt(GOLD_FOR_DUST_RATE * X)],
+    ['Available this week', `<b>${fmt(goldAfter)}</b>`],
+    ['Research need', fmt(goldNeed)],
+    ['Surplus / deficit', goldAfter >= goldNeed
+      ? `<span style="color:#9affb0">+${fmt(goldAfter - goldNeed)}</span>`
+      : `<span style="color:#ff9a9a">−${fmt(goldNeed - goldAfter)}</span>`],
+  ];
+  const dustRows = [
+    ['Weekly income', fmt(dustWeekly)],
+    ['Already have', fmt(dustHave)],
+    [`Exchanges (${X} × 1)`, '+ ' + fmt(X)],
+    ['Available this week', `<span class="dust">${fmt(dustAfter)}</span>`],
+    ['Research need', fmt(dustNeed)],
+    ['Surplus / deficit', dustAfter >= dustNeed
+      ? `<span style="color:#9affb0">+${fmt(dustAfter - dustNeed)}</span>`
+      : `<span style="color:#ff9a9a">−${fmt(dustNeed - dustAfter)}</span>`],
+  ];
+
+  /* -------- Multi-week projection --------
+     Model: at the start of each week you have simG gold & simD dust.
+     You exchange X_week = clamp(dustShort_week, 0, min(goldSpare_week/5000, 200))
+     where dustShort_week = max(0, needD - simD - dustWeekly)
+           goldSpare_week = max(0, simG + goldWeekly - needG)
+     Then you can buy one research step if you have enough for it.
+     Simplification: we treat all research as one lump sum; if you can afford
+     the full cost this week, you're done. Otherwise you accumulate.
+     Because research costs are paid all-at-once per level, the more useful
+     view is: "how many weeks until I can afford the whole thing at once".
+  */
+  const weeklyRows = [];
+  let simG = goldHave, simD = dustHave;
+  let weeks = 0, done = false;
+  const MAX_WEEKS = 104;
+
+  // Trade-off: to afford the lump sum, we want to know how much gold we
+  // need at hand to also pay for exchanges. Each week we can choose X up
+  // to 200. But exchanging consumes gold. So we need:
+  //   simG + goldWeekly - 5000*X >= goldNeed
+  //   simD + dustWeekly + X      >= dustNeed
+  // Solving for X (integer):
+  //   X >= dustNeed - simD - dustWeekly     (dust requirement)
+  //   X <= (simG + goldWeekly - goldNeed)/5000   (gold spare)
+  //   X <= 200
+  // If dust requirement <= gold spare and <= 200, done this week.
+  // Otherwise, we don't exchange this week (save gold) to accelerate
+  // gold accumulation, then try again next week.
+
+  while (!done && weeks < MAX_WEEKS) {
+    weeks++;
+    const dShort = Math.max(0, dustNeed - simD - dustWeekly);
+    const gSpare = Math.floor((simG + goldWeekly - goldNeed) / GOLD_FOR_DUST_RATE);
+    const x = Math.max(0, Math.min(dShort, gSpare, GOLD_FOR_DUST_MAX));
+
+    const canG = simG + goldWeekly - GOLD_FOR_DUST_RATE * x >= goldNeed;
+    const canD = simD + dustWeekly + x >= dustNeed;
+
+    if (canG && canD) {
+      // done this week
+      const gAfter = simG + goldWeekly - GOLD_FOR_DUST_RATE * x;
+      const dAfter = simD + dustWeekly + x;
+      weeklyRows.push({
+        week: weeks, x,
+        goldAfter: gAfter - goldNeed,
+        dustAfter: dAfter - dustNeed,
+        state: 'done',
+        note: 'Research completed',
+      });
+      done = true;
+      break;
+    }
+
+    // Accumulate this week's income; save for exchanges (no exchange done if
+    // we can't complete). If dShort>0 and we have spare gold, do a partial.
+    const dShortAfterIncome = Math.max(0, dustNeed - simD - dustWeekly);
+    let xWeek = 0;
+    if (dShortAfterIncome > 0) {
+      // We can exchange up to gSpare and the cap. But if we can't complete
+      // research this week anyway, exchanging dust is still beneficial
+      // because it moves us closer. Only cap by remaining gold surplus
+      // needed to hit goldNeed next week.
+      const remainingWeeksBoost = 1; // just this week
+      xWeek = Math.max(0, Math.min(
+        dShortAfterIncome,
+        Math.floor((simG + goldWeekly) / GOLD_FOR_DUST_RATE),
+        GOLD_FOR_DUST_MAX
+      ));
+      // But we shouldn't over-exchange: only spend gold we don't need for next
+      // research purchase. Simplest: exchange just what dust needs, capped.
+    }
+
+    simG = simG + goldWeekly - GOLD_FOR_DUST_RATE * xWeek;
+    simD = simD + dustWeekly + xWeek;
+
+    weeklyRows.push({
+      week: weeks, x: xWeek,
+      goldAfter: simG,
+      dustAfter: simD,
+      state: canG && canD ? 'done' : (xWeek > 0 ? 'partial' : 'saving'),
+      note: '',
+    });
+  }
+
+  /* -------- Render weekly projection table -------- */
+  let weeklyTable = `
+    <table class="plan">
+      <thead><tr>
+        <th>Week</th><th class="num">Exchanges</th>
+        <th class="num">Gold after</th><th class="num">Dust after</th>
+        <th>Status</th>
+      </tr></thead>
+      <tbody>
+  `;
+  for (const w of weeklyRows) {
+    const cls =
+      w.state === 'done' ? 'week-done' :
+      w.state === 'partial' ? 'week-partial' : 'week-ok';
+    const status =
+      w.state === 'done' ? '✅ Done' :
+      w.state === 'partial' ? 'Partial exchanges' :
+      'Accumulating';
+    weeklyTable += `
+      <tr class="${cls}">
+        <td>${w.week}</td>
+        <td class="num">${w.x}</td>
+        <td class="num">${fmt(w.goldAfter)}</td>
+        <td class="num"><span class="dust">${fmt(w.dustAfter)}</span></td>
+        <td>${status}</td>
+      </tr>
+    `;
+  }
+  weeklyTable += `</tbody></table>`;
+
+  /* -------- Full plan HTML -------- */
+  let perTreeRows = '';
+  for (const pt of perTree) {
+    perTreeRows += `<tr>
+      <td><span class="badge ${pt.tree.cls}">${pt.tree.label}</span></td>
+      <td class="num">${fmt(pt.gold)}</td>
+      <td class="num"><span class="dust">${fmt(pt.dust)}</span></td>
+      <td class="num">${pt.steps}</td>
+    </tr>`;
+  }
+
+  view.innerHTML = `
+    <div class="plan-panel">
+      <h2>Weekly Exchange Plan</h2>
+
+      ${suggestBox}
+
+      <div class="plan-section">
+        <h3>Inputs used</h3>
+        <div class="kv">
+          <div class="k">Gold income / week</div>
+          <div class="v"><b>${fmt(goldWeekly)}</b></div>
+          <div class="k">Dust income / week</div>
+          <div class="v"><span class="dust">${fmt(dustWeekly)}</span></div>
+          <div class="k">Gold you have</div>
+          <div class="v">${fmt(goldHave)}</div>
+          <div class="k">Dust you have</div>
+          <div class="v"><span class="dust">${fmt(dustHave)}</span></div>
+          <div class="k">Total Gold research need</div>
+          <div class="v"><b>${fmt(goldNeed)}</b></div>
+          <div class="k">Total Dust research need</div>
+          <div class="v"><span class="dust">${fmt(dustNeed)}</span></div>
+          <div class="k">Exchange rate</div>
+          <div class="v">${fmt(GOLD_FOR_DUST_RATE)} Gold → 1 Dust</div>
+          <div class="k">Exchange cap</div>
+          <div class="v">${GOLD_FOR_DUST_MAX} / week</div>
+        </div>
+      </div>
+
+      <div class="plan-section">
+        <h3>This week — Gold</h3>
+        <table class="plan">
+          ${goldRows.map(([k, v]) =>
+            `<tr><td>${k}</td><td class="num">${v}</td></tr>`).join('')}
+        </table>
+      </div>
+
+      <div class="plan-section">
+        <h3>This week — Truegold Dust</h3>
+        <table class="plan">
+          ${dustRows.map(([k, v]) =>
+            `<tr><td>${k}</td><td class="num">${v}</td></tr>`).join('')}
+        </table>
+      </div>
+
+      <div class="plan-section">
+        <h3>Per-troop research requirement</h3>
+        <table class="plan">
+          <thead><tr><th>Troop</th><th class="num">Gold</th><th class="num">Dust</th><th class="num">Levels</th></tr></thead>
+          <tbody>${perTreeRows}</tbody>
+        </table>
+      </div>
+
+      <div class="plan-section">
+        <h3>Weekly projection</h3>
+        ${done
+          ? `<div style="font-size:.9rem;color:#aaa;margin-bottom:6px;">
+               At current income + exchange plan, full coverage is reached in
+               <b style="color:#6bff95">week ${weeks}</b>.
+             </div>`
+          : `<div style="font-size:.9rem;color:#ff9a9a;margin-bottom:6px;">
+               Not reachable within ${MAX_WEEKS} weeks at current income.
+             </div>`}
+        ${weeklyTable}
+      </div>
+    </div>
+  `;
+}
+
+/* ================================================================
+   ROUTING
+   ================================================================ */
+function renderActive() {
+  const isPlan = activeTab === 'plan';
+  document.getElementById('treeView').style.display = isPlan ? 'none' : '';
+  document.getElementById('planView').style.display = isPlan ? '' : 'none';
+  document.getElementById('toolbar').style.display = '';
+  document.getElementById('totals').style.display = isPlan ? 'none' : '';
+
+  if (isPlan) {
+    renderPlan();
+  } else {
+    renderTree();
+    renderTotals();
+  }
+}
+
+/* ================================================================
+   BOOT
+   ================================================================ */
+async function loadAll() {
+  const errors = [];
+  for (const t of TREES) {
+    try {
+      const res = await fetch(t.file);
+      if (!res.ok) throw new Error('HTTP ' + res.status + ' — ' + t.file);
+      DATA[t.key] = await res.json();
+    } catch (e) {
+      errors.push(t.label + ': ' + e.message);
+    }
+  }
+  if (errors.length) {
+    document.getElementById('treeView').innerHTML =
+      `<div class="error">Failed to load JSON:<br>${errors.join('<br>')}<br><br>
+       Make sure the 3 .json files sit next to this HTML and you're serving over http(s).</div>`;
+    renderIncome();
+    return;
+  }
+  activeTree = TREES[0].key;
+  activeTab = 'research';
+  renderTabs();
+  renderActive();
+  renderIncome();
+}
+
+document.getElementById('goldHave').addEventListener('input', () => {
+  if (activeTab === 'plan') renderPlan(); else renderTotals();
+});
+document.getElementById('dustHave').addEventListener('input', () => {
+  if (activeTab === 'plan') renderPlan(); else renderTotals();
+});
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (activeTab !== 'research') return;
+  const st = state[activeTree];
+  for (const id of Object.keys(DATA[activeTree].nodes)) {
+    st.have[id] = 0; st.target[id] = 0;
+  }
+  renderTree(); renderTotals();
+});
+
+loadAll();
+</script>
+</body>
+</html>
